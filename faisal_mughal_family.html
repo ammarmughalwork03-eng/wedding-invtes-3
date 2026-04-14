@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walima Invite - Ahsan & Sidra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;1,400;1,700&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #D4AF37; --white: #FFFFFF; --bg: #002b24; --glass: rgba(0, 43, 36, 0.75); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body, html { 
+            height: 100%; width: 100%; 
+            background-color: var(--bg);
+            background-image: url("https://www.transparenttextures.com/patterns/black-linen-2.png"), 
+                              radial-gradient(circle at 50% 50%, #003d33 0%, #001a14 100%);
+            color: var(--white); font-family: 'Playfair Display', serif; overflow-x: hidden; 
+        }
+
+        /* Royal Background Elements */
+        body::before {
+            content: ""; position: fixed; inset: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50 5L55 25L75 25L60 40L65 60L50 45L35 60L40 40L25 25L45 25Z" fill="%23D4AF37" fill-opacity="0.04"/></svg>');
+            background-size: 100px; pointer-events: none; z-index: 0;
+        }
+
+        /* Gold Petals Animation */
+        #petals-container { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+        .petal { 
+            position: absolute; background: linear-gradient(135deg, #f9e29c, var(--gold)); 
+            border-radius: 100% 0 100% 0; box-shadow: 0 0 10px rgba(212,175,55,0.4);
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Main Sections Styling */
+        #main-content { display: none; scroll-snap-type: y mandatory; height: 100vh; overflow-y: scroll; position: relative; z-index: 10; scroll-behavior: smooth; }
+        section { height: 100vh; width: 100vw; display: flex; justify-content: center; align-items: center; scroll-snap-align: start; padding: 25px; }
+        
+        .card { 
+            background: var(--glass); padding: 50px 30px; width: 100%; max-width: 420px; text-align: center; 
+            backdrop-filter: blur(25px); border-radius: 60px; box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+            opacity: 0; transform: translateY(30px); transition: 1.2s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            position: relative; border: 1.5px solid rgba(212, 175, 55, 0.25);
+        }
+        section.active .card { opacity: 1; transform: translateY(0); }
+
+        /* Double Border Effect */
+        .card::after { 
+            content: ""; position: absolute; inset: 12px; border: 1px solid var(--gold); 
+            border-radius: 50px; pointer-events: none; opacity: 0.3; 
+        }
+
+        /* Typography */
+        .bismillah { font-family: 'Noto Sans Arabic', sans-serif; font-size: 1.8rem; color: var(--gold); margin-bottom: 10px; text-shadow: 0 0 10px rgba(212,175,55,0.3); }
+        .salami { font-family: 'Noto Sans Arabic', sans-serif; font-size: 1.2rem; color: var(--white); margin-bottom: 25px; opacity: 0.9; }
+        .names { font-size: 2.6rem; font-family: 'Cinzel'; font-weight: bold; background: linear-gradient(to bottom, #fff, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 15px 0; }
+        .parent-names { font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; color: var(--white); opacity: 0.7; margin-bottom: 10px; }
+        
+        /* Interactive Elements */
+        .btn { display: inline-block; margin-top: 25px; padding: 12px 35px; border: 1.5px solid var(--gold); color: var(--gold); text-decoration: none; font-family: 'Cinzel'; border-radius: 30px; transition: 0.4s; font-weight: bold; }
+        .btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 30px var(--gold); }
+
+        /* Scratch Container */
+        #scratch-container { position: relative; width: 280px; height: 140px; margin: 25px auto; border-radius: 25px; overflow: hidden; border: 1px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        canvas { position: absolute; top: 0; left: 0; z-index: 20; cursor: crosshair; }
+        .scratch-content { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #001a14; }
+
+        /* Timer */
+        .timer-flex { display: flex; justify-content: center; gap: 20px; margin-top: 25px; }
+        .t-item span { display: block; font-size: 2.4rem; color: var(--gold); font-family: 'Cinzel'; line-height: 1; }
+        .t-item small { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--white); opacity: 0.6; }
+
+        /* Lock Screen */
+        #lock-screen { position: fixed; inset: 0; z-index: 2000; background: radial-gradient(circle, #004d40 0%, #001a14 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; transition: 1.2s cubic-bezier(0.7, 0, 0.3, 1); }
+        .lock-border { border: 2.5px solid var(--gold); padding: 60px 40px; text-align: center; border-radius: 120px 120px 0 0; backdrop-filter: blur(15px); background: rgba(0,0,0,0.3); }
+        .guest-name { font-family: 'Cinzel'; font-size: 2.4rem; color: #fff; margin: 15px 0; letter-spacing: 2px; }
+        .invite-status { font-size: 0.9rem; letter-spacing: 3px; color: var(--gold); font-style: italic; border-top: 1px solid rgba(212,175,55,0.3); padding-top: 15px; }
+        .unlock-btn { margin-top: 40px; padding: 18px 55px; background: transparent; border: 2px solid var(--gold); color: var(--gold); font-family: 'Cinzel'; cursor: pointer; letter-spacing: 6px; border-radius: 50px; transition: 0.4s; font-weight: bold; }
+        .unlock-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 40px var(--gold); }
+        #lock-screen.hidden { transform: translateY(-100%) scale(1.1); opacity: 0; }
+    </style>
+</head>
+<body>
+
+    <div id="petals-container"></div>
+
+    <div id="lock-screen">
+        <div class="lock-border">
+            <h2 style="font-size: 0.8rem; letter-spacing: 6px; color: var(--gold);">ROYAL INVITATION</h2>
+            <h1 class="guest-name" id="display-name">Faisal Mughal Family</h1>
+            <p class="invite-status" id="invite-msg"></p> 
+            <button class="unlock-btn" onclick="openInvite()">OPEN</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <section>
+            <div class="card">
+                <div style="font-size: 1.2rem; color: var(--gold); margin-bottom: 10px;">✧ ✦ ✧</div>
+                <div class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+                <div class="salami">السَّلَامُ عَلَيْكُمْ</div>
+                <p style="font-style: italic; font-size: 1rem; margin-bottom: 5px;">Request the honor of your presence at the Walima of</p>
+                <div class="names">Ahsan & Sidra</div>
+                <div style="font-size: 1.2rem; color: var(--gold); margin-top: 10px;">✧ ✦ ✧</div>
+                <p style="margin-top: 15px; font-size: 0.85rem; letter-spacing: 1px; font-style: italic; opacity: 0.8;">"May Allah bless this union with love and happiness."</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="card">
+                <h2 style="font-family: 'Cinzel'; color: var(--gold); letter-spacing: 4px;">THE DATE</h2>
+                <div id="scratch-container">
+                    <div class="scratch-content">
+                        <span style="font-size: 1.6rem; color: var(--gold); font-family: 'Cinzel'; font-weight: bold;">APRIL 26, 2026</span>
+                        <span style="font-size: 0.85rem; letter-spacing: 3px; margin-top: 5px;">SUNDAY | 07:30 PM</span>
+                    </div>
+                    <canvas id="scratch-canvas" width="280" height="140"></canvas>
+                </div>
+                <p style="font-size: 0.75rem; opacity: 0.6; letter-spacing: 1px;">(Scratch to reveal the date)</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="card">
+                <h2 style="font-family: 'Cinzel'; color: var(--gold); margin-bottom: 25px; letter-spacing: 4px;">THE VENUE</h2>
+                <div style="font-size: 3rem; margin-bottom: 10px; filter: drop-shadow(0 0 10px var(--gold));">📍</div>
+                <h3 style="font-size: 1.5rem; letter-spacing: 2px; font-weight: bold;">RAILWAY OFFICERS CLUB</h3>
+                <p style="color: var(--gold); margin-top: 12px; font-size: 0.95rem; font-style: italic;">Police Line, Sukkur, Sindh, Pakistan</p>
+                <div style="height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold), transparent); width: 60%; margin: 25px auto;"></div>
+                <a href="https://maps.app.goo.gl/p5aDzJht9tdquqDp7" target="_blank" class="btn">VIEW ON MAPS</a>
+            </div>
+        </section>
+
+        <section>
+            <div class="card">
+                <h2 style="font-family: 'Cinzel'; color: var(--gold); letter-spacing: 4px;">SCHEDULE</h2>
+                <div style="margin-top: 40px;">
+                    <p style="font-size: 0.85rem; color: var(--gold); letter-spacing: 5px; font-weight: bold;">GATHERING</p>
+                    <p style="font-size: 2.2rem; margin-bottom: 25px;">07:30 PM</p>
+                    <div style="height: 1px; background: rgba(212,175,55,0.2); width: 40%; margin: 0 auto 25px;"></div>
+                    <p style="font-size: 0.85rem; color: var(--gold); letter-spacing: 5px; font-weight: bold;">DINNER</p>
+                    <p style="font-size: 2.2rem;">08:30 PM</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="card">
+                <h2 style="font-family: 'Cinzel'; color: var(--gold); letter-spacing: 4px;">COUNTDOWN</h2>
+                <div class="timer-flex">
+                    <div class="t-item"><span id="days">00</span><small>Days</small></div>
+                    <div class="t-item"><span id="hrs">00</span><small>Hrs</small></div>
+                    <div class="t-item"><span id="mins">00</span><small>Mins</small></div>
+                </div>
+                <p style="margin-top: 50px; font-style: italic; opacity: 0.7;">"Counting every second until we see you."</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Auto Detect Name & Invite Status
+        window.onload = function() {
+            const nameElement = document.getElementById('display-name');
+            const msgElement = document.getElementById('invite-msg');
+            const name = nameElement.innerText.trim();
+            if (name.toLowerCase().includes("family")) {
+                msgElement.innerText = "You are invited with your family";
+            } else {
+                msgElement.innerText = "You are invited";
+            }
+        };
+
+        function openInvite() {
+            document.getElementById('lock-screen').classList.add('hidden');
+            document.getElementById('main-content').style.display = 'block';
+            setTimeout(() => { 
+                document.querySelectorAll('section')[0].classList.add('active'); 
+            }, 100);
+            startPetals();
+        }
+
+        function startPetals() {
+            const container = document.getElementById('petals-container');
+            setInterval(() => {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                const size = Math.random() * 12 + 10 + 'px';
+                petal.style.width = size; petal.style.height = size;
+                petal.style.left = Math.random() * 100 + 'vw';
+                const duration = Math.random() * 5 + 4 + 's';
+                petal.style.animationDuration = duration;
+                container.appendChild(petal);
+                setTimeout(() => petal.remove(), parseFloat(duration) * 1000);
+            }, 350);
+        }
+
+        // Scratch Logic
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#C5A059'; ctx.fillRect(0, 0, 280, 140);
+        ctx.fillStyle = '#000'; ctx.font = 'bold 16px Arial'; ctx.textAlign = 'center';
+        ctx.fillText('SCRATCH TO REVEAL', 140, 75);
+
+        let mousedown = false;
+        function scratch(e) {
+            if (!mousedown) return;
+            const r = canvas.getBoundingClientRect();
+            const x = (e.clientX || (e.touches ? e.touches[0].clientX : 0)) - r.left;
+            const y = (e.clientY || (e.touches ? e.touches[0].clientY : 0)) - r.top;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath(); ctx.arc(x, y, 25, 0, 6.28); ctx.fill();
+        }
+        canvas.addEventListener('mousedown', () => mousedown = true);
+        canvas.addEventListener('mouseup', () => mousedown = false);
+        canvas.addEventListener('mousemove', scratch);
+        canvas.addEventListener('touchstart', (e) => { mousedown = true; e.preventDefault(); });
+        canvas.addEventListener('touchmove', (e) => { scratch(e); e.preventDefault(); });
+
+        // Countdown Logic
+        const target = new Date("April 26, 2026 19:30:00").getTime();
+        setInterval(() => {
+            const d = target - new Date().getTime();
+            document.getElementById('days').innerText = String(Math.max(0, Math.floor(d / 86400000))).padStart(2,'0');
+            document.getElementById('hrs').innerText = String(Math.max(0, Math.floor((d % 86400000) / 3600000))).padStart(2,'0');
+            document.getElementById('mins').innerText = String(Math.max(0, Math.floor((d % 3600000) / 60000))).padStart(2,'0');
+        }, 1000);
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('section').forEach(s => observer.observe(s));
+    </script>
+</body>
+</html>
